@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Directory – PromptDux</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .gradient-text {
+      background: linear-gradient(135deg, #818cf8, #c084fc);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .search-input { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); transition: border-color .2s, box-shadow .2s; }
+    .search-input:focus { outline: none; border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,0.15); }
+    .cat-tab { transition: all .15s; }
+    .cat-tab.active { background: rgba(99,102,241,0.15); border-color: rgba(99,102,241,0.4); color: #a5b4fc; }
+    .tool-card { transition: border-color .2s, box-shadow .2s; }
+    .tool-card:hover { border-color: rgba(255,255,255,0.2); box-shadow: 0 0 30px rgba(99,102,241,0.08); }
+  </style>
+</head>
+
+<body class="min-h-screen bg-gray-950 text-gray-100">
+
+  <!-- ── NAVBAR ─────────────────────────────────────────────────────── -->
+  <header class="sticky top-0 z-40 border-b border-white/5 bg-gray-950/90 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+      <a href="/" class="flex items-center gap-2">
+        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg shadow-indigo-500/30">
+          <svg class="h-4 w-4 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
+          </svg>
+        </div>
+        <span class="text-lg font-bold text-white">PromptDux</span>
+      </a>
+      <div class="hidden items-center gap-6 md:flex">
+        <a href="/#how-it-works" class="text-sm text-gray-400 hover:text-white transition">How it works</a>
+        <a href="/#pricing" class="text-sm text-gray-400 hover:text-white transition">Pricing</a>
+        <a href="/ai-directory" class="text-sm font-medium text-indigo-400">AI Directory</a>
+      </div>
+      <div class="flex items-center gap-3">
+        {% if logged_in %}
+          <a href="/dashboard" class="text-sm text-gray-300 hover:text-white transition">Dashboard</a>
+          <a href="/generate" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 transition">Generate</a>
+        {% else %}
+          <a href="/login" class="hidden text-sm text-gray-400 hover:text-white transition sm:block">Log in</a>
+          <a href="/signup" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 transition">Get started</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <!-- ── HERO ───────────────────────────────────────────────────────── -->
+  <section class="relative border-b border-white/5 px-6 py-14 text-center">
+    <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_0%,rgba(99,102,241,0.12)_0%,transparent_70%)]"></div>
+    <div class="relative mx-auto max-w-3xl">
+      <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-4 py-1.5 text-xs font-medium text-indigo-300">
+        <span class="h-1.5 w-1.5 rounded-full bg-indigo-400 animate-pulse"></span>
+        54 AI tools across 8 categories
+      </div>
+      <h1 class="text-4xl font-black tracking-tight md:text-5xl">
+        The <span class="gradient-text">AI Tools</span> Directory
+      </h1>
+      <p class="mt-3 text-gray-400">Every major AI tool in one place. Compare pricing, find the right tool for your task, and get started instantly.</p>
+
+      <!-- Search -->
+      <div class="relative mx-auto mt-8 max-w-xl">
+        <svg class="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
+        </svg>
+        <input id="search" type="text" placeholder="Search tools, categories, use cases…"
+          class="search-input w-full rounded-xl py-3 pl-11 pr-4 text-sm text-white placeholder-gray-500" />
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FILTERS + GRID ─────────────────────────────────────────────── -->
+  <section class="mx-auto max-w-7xl px-6 py-8">
+
+    <!-- Category tabs -->
+    <div class="mb-6 flex flex-wrap gap-2">
+      <button class="cat-tab active rounded-full border border-white/10 px-4 py-1.5 text-sm font-medium text-gray-300" data-cat="All">All</button>
+      <button class="cat-tab rounded-full border border-white/10 px-4 py-1.5 text-sm font-medium text-gray-400" data-cat="LLMs">LLMs</button>
+      <button class="cat-tab rounded-full border border-white/10 px-4 py-1.5 text-sm font-medium text-gray-400" data-cat="Image">Image</button>
+      <button class="cat-tab rounded-full border border-white/10 px-4 py-1.5 text-sm font-medium text-gray-400" data-cat="Video">Video</button>
+      <button class="cat-tab rounded-full border border-white/10 px-4 py-1.5 text-sm font-medium text-gray-400" data-cat="Voice &amp; Audio">Voice &amp; Audio</button>
+      <button class="cat-tab rounded-full border border-white/10 px-4 py-1.5 text-sm font-medium text-gray-400" data-cat="Coding">Coding</button>
+      <button class="cat-tab rounded-full border border-white/10 px-4 py-1.5 text-sm font-medium text-gray-400" data-cat="Productivity">Productivity</button>
+      <button class="cat-tab rounded-full border border-white/10 px-4 py-1.5 text-sm font-medium text-gray-400" data-cat="Design">Design</button>
+      <button class="cat-tab rounded-full border border-white/10 px-4 py-1.5 text-sm font-medium text-gray-400" data-cat="Automation">Automation</button>
+    </div>
+
+    <!-- Results count -->
+    <p id="count" class="mb-5 text-sm text-gray-500"></p>
+
+    <!-- Cards grid -->
+    <div id="grid" class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"></div>
+
+    <!-- Empty state -->
+    <div id="empty" class="hidden py-20 text-center">
+      <p class="text-lg font-semibold text-gray-400">No tools found</p>
+      <p class="mt-1 text-sm text-gray-600">Try a different search term or category.</p>
+    </div>
+
+  </section>
+
+  <script>
+  const TOOLS = [
+    // ── LLMs ──────────────────────────────────────────────────────────
+    { name:"ChatGPT", category:"LLMs", url:"https://chatgpt.com", hasFree:true,
+      description:"The world's most popular AI assistant by OpenAI. Handles conversation, writing, analysis, coding, image generation, and more. Now powered by GPT-4o.",
+      useCase:"General-purpose AI tasks, writing, coding help, image generation",
+      pricing:[{t:"Free",p:"GPT-3.5/4o limited"},{t:"Plus",p:"$20/mo"},{t:"Team",p:"$25/user/mo"}] },
+
+    { name:"Claude", category:"LLMs", url:"https://claude.ai", hasFree:true,
+      description:"Anthropic's AI assistant known for nuanced reasoning, long document analysis, coding, and safe, helpful responses. Excels at complex multi-step tasks.",
+      useCase:"Research, document analysis, creative writing, long-form coding",
+      pricing:[{t:"Free",p:"Claude 3.5 limited"},{t:"Pro",p:"$20/mo"},{t:"Team",p:"$25/user/mo"}] },
+
+    { name:"Gemini", category:"LLMs", url:"https://gemini.google.com", hasFree:true,
+      description:"Google's multimodal AI model deeply integrated with Google Workspace, Gmail, and Search. Strong at real-time information and Google ecosystem tasks.",
+      useCase:"Google Workspace users, research with real-time data, multimodal tasks",
+      pricing:[{t:"Free",p:"Gemini 1.5"},{t:"Advanced",p:"$19.99/mo"}] },
+
+    { name:"Perplexity", category:"LLMs", url:"https://perplexity.ai", hasFree:true,
+      description:"AI-powered search engine that delivers cited, real-time answers instead of a list of links. Combines LLM intelligence with live web search.",
+      useCase:"Research, fact-checking, up-to-date information with sources",
+      pricing:[{t:"Free",p:"Basic search"},{t:"Pro",p:"$20/mo"}] },
+
+    { name:"Mistral", category:"LLMs", url:"https://mistral.ai", hasFree:true,
+      description:"European open-source AI models known for efficiency, strong reasoning, and GDPR-friendly deployments. Offers both hosted API and self-hosted options.",
+      useCase:"Developers, EU data compliance, cost-sensitive deployments",
+      pricing:[{t:"Free",p:"API free tier"},{t:"Paid",p:"Usage-based"}] },
+
+    { name:"Grok", category:"LLMs", url:"https://x.ai/grok", hasFree:true,
+      description:"X's AI assistant with real-time access to posts and trending topics on X/Twitter. Known for its witty personality and up-to-the-minute social data.",
+      useCase:"Social media insights, real-time news, trend analysis",
+      pricing:[{t:"Free",p:"X account"},{t:"Premium",p:"$8/mo"}] },
+
+    { name:"LLaMA", category:"LLMs", url:"https://llama.meta.com", hasFree:true,
+      description:"Meta's open-source large language model family, free to download and run locally or in the cloud. Powers countless custom AI applications worldwide.",
+      useCase:"Self-hosted AI, privacy-sensitive use cases, custom fine-tuning",
+      pricing:[{t:"Free",p:"Open source"}] },
+
+    { name:"Microsoft Copilot", category:"LLMs", url:"https://copilot.microsoft.com", hasFree:true,
+      description:"Microsoft's AI assistant powered by GPT-4, integrated across Edge, Bing, Windows 11, and Microsoft 365. Your daily AI companion in the Microsoft ecosystem.",
+      useCase:"Microsoft 365 users, office productivity, Windows integration",
+      pricing:[{t:"Free",p:"GPT-4 included"},{t:"Pro",p:"$20/mo"},{t:"M365",p:"$30/user/mo"}] },
+
+    { name:"DeepSeek", category:"LLMs", url:"https://deepseek.com", hasFree:true,
+      description:"Highly capable open-source LLM from China that rivals top frontier models at a fraction of the API cost. Exceptional at math, coding, and reasoning.",
+      useCase:"Cost-efficient inference, advanced coding, math and logic tasks",
+      pricing:[{t:"Free",p:"Open source"},{t:"API",p:"$0.14/1M tokens"}] },
+
+    { name:"Character.ai", category:"LLMs", url:"https://character.ai", hasFree:true,
+      description:"AI platform for creating and chatting with custom AI personas, fictional characters, and roleplay bots. Hugely popular for entertainment and companionship.",
+      useCase:"Entertainment, roleplay, creative writing, custom chatbot personas",
+      pricing:[{t:"Free",p:"Basic access"},{t:"Plus",p:"$9.99/mo"}] },
+
+    { name:"Poe", category:"LLMs", url:"https://poe.com", hasFree:true,
+      description:"Aggregator platform by Quora giving access to Claude, GPT-4, Gemini, and more in one subscription. Also lets you create and share custom AI bots.",
+      useCase:"Comparing AI models, accessing multiple LLMs with one subscription",
+      pricing:[{t:"Free",p:"Limited access"},{t:"Pro",p:"$19.99/mo"}] },
+
+    { name:"You.com", category:"LLMs", url:"https://you.com", hasFree:true,
+      description:"AI-powered search and assistant combining web search with generative AI, code execution, and app-like tools in a single interface.",
+      useCase:"AI-enhanced web search, coding assistance, research with citations",
+      pricing:[{t:"Free",p:"Basic"},{t:"Pro",p:"$15/mo"}] },
+
+    // ── Image ──────────────────────────────────────────────────────────
+    { name:"Midjourney", category:"Image", url:"https://midjourney.com", hasFree:false,
+      description:"The gold standard for AI art generation, producing stunningly beautiful, cinematic images. Runs via Discord with a passionate community of visual creators.",
+      useCase:"Concept art, marketing visuals, artistic illustrations, wallpapers",
+      pricing:[{t:"Basic",p:"$10/mo"},{t:"Standard",p:"$30/mo"},{t:"Pro",p:"$60/mo"}] },
+
+    { name:"DALL-E 3", category:"Image", url:"https://openai.com/dall-e-3", hasFree:false,
+      description:"OpenAI's image model with exceptional prompt understanding, integrated directly into ChatGPT. Follows complex instructions more accurately than any rival.",
+      useCase:"Precise text-following generation, product mockups, concept visualization",
+      pricing:[{t:"ChatGPT Plus",p:"$20/mo"}] },
+
+    { name:"Stable Diffusion", category:"Image", url:"https://stability.ai", hasFree:true,
+      description:"The world's leading open-source image generation model. Run it locally for unlimited free generation or use Stability AI's hosted API.",
+      useCase:"Unlimited local generation, custom fine-tuning, developer integrations",
+      pricing:[{t:"Free",p:"Open source"},{t:"API",p:"Usage-based"}] },
+
+    { name:"Adobe Firefly", category:"Image", url:"https://firefly.adobe.com", hasFree:true,
+      description:"Adobe's generative AI for images, deeply integrated into Photoshop, Illustrator, and the Creative Cloud suite. Trained on licensed content for commercial safety.",
+      useCase:"Creative professionals, commercially safe AI images, Photoshop integration",
+      pricing:[{t:"Free",p:"Limited credits"},{t:"Creative Cloud",p:"$55/mo"}] },
+
+    { name:"Leonardo AI", category:"Image", url:"https://leonardo.ai", hasFree:true,
+      description:"Professional AI image platform with fine-tuned models for game assets, product photography, consistent character design, and creative illustration.",
+      useCase:"Game developers, product photography, character design, consistent styles",
+      pricing:[{t:"Free",p:"150 tokens/day"},{t:"Apprentice",p:"$12/mo"},{t:"Artisan",p:"$30/mo"}] },
+
+    { name:"Ideogram", category:"Image", url:"https://ideogram.ai", hasFree:true,
+      description:"AI image generator with industry-leading text rendering — it can actually place readable, accurate text inside generated images, a historically hard problem.",
+      useCase:"Marketing posters, logos, any image requiring accurate readable text",
+      pricing:[{t:"Free",p:"10 images/day"},{t:"Basic",p:"$7/mo"}] },
+
+    // ── Video ──────────────────────────────────────────────────────────
+    { name:"Runway", category:"Video", url:"https://runwayml.com", hasFree:true,
+      description:"Professional AI video generation and editing studio used by filmmakers, music video directors, and top content creators. Industry standard for AI video.",
+      useCase:"Film production, text-to-video, video editing, visual effects",
+      pricing:[{t:"Free",p:"125 credits"},{t:"Standard",p:"$15/mo"},{t:"Pro",p:"$35/mo"}] },
+
+    { name:"Pika Labs", category:"Video", url:"https://pika.art", hasFree:true,
+      description:"Fast and accessible AI video generator for turning text or images into short animated clips. Popular for social media content and quick video creation.",
+      useCase:"Social media clips, marketing videos, animated content",
+      pricing:[{t:"Free",p:"Basic tier"},{t:"Basic",p:"$8/mo"}] },
+
+    { name:"Synthesia", category:"Video", url:"https://synthesia.io", hasFree:false,
+      description:"Enterprise AI video platform for creating professional corporate videos with lifelike AI avatars. Used by 50,000+ companies for training and communications.",
+      useCase:"Corporate training, product demos, localized video at scale",
+      pricing:[{t:"Starter",p:"$18/mo"},{t:"Creator",p:"$64/mo"}] },
+
+    { name:"HeyGen", category:"Video", url:"https://heygen.com", hasFree:true,
+      description:"AI video generation with hyper-realistic avatars, voice cloning, and instant video translation into 40+ languages for personalized business video.",
+      useCase:"Sales personalization, multilingual content, avatar-based explainers",
+      pricing:[{t:"Free",p:"1 min/mo"},{t:"Creator",p:"$29/mo"}] },
+
+    { name:"Sora", category:"Video", url:"https://openai.com/sora", hasFree:false,
+      description:"OpenAI's groundbreaking text-to-video model capable of generating 60-second cinematic quality clips with unprecedented realism and consistency.",
+      useCase:"High-quality short film creation, concept visualization, creative storytelling",
+      pricing:[{t:"ChatGPT Plus",p:"$20/mo"},{t:"Pro",p:"$200/mo"}] },
+
+    { name:"Kling AI", category:"Video", url:"https://klingai.com", hasFree:true,
+      description:"Chinese AI video platform by Kuaishou producing high-quality, photorealistic video from text or image prompts with impressive motion quality.",
+      useCase:"Photorealistic video generation, product animation, creative videos",
+      pricing:[{t:"Free",p:"66 credits/day"},{t:"Pro",p:"$10/mo"}] },
+
+    { name:"Luma AI", category:"Video", url:"https://lumalabs.ai", hasFree:true,
+      description:"Fast, cinematic AI video generation (Dream Machine) known for smooth, natural motion and photorealism. Also offers 3D capture and NeRF technology.",
+      useCase:"Product visualization, short cinematic clips, 3D scene capture",
+      pricing:[{t:"Free",p:"30 generations/mo"},{t:"Plus",p:"$29.99/mo"}] },
+
+    // ── Voice & Audio ──────────────────────────────────────────────────
+    { name:"ElevenLabs", category:"Voice & Audio", url:"https://elevenlabs.io", hasFree:true,
+      description:"Industry-leading AI voice synthesis and cloning platform producing the most natural, lifelike speech available. Powers audiobooks, games, and media at scale.",
+      useCase:"Audiobooks, podcast voiceovers, voice cloning, dubbing, game NPCs",
+      pricing:[{t:"Free",p:"10k chars/mo"},{t:"Starter",p:"$5/mo"},{t:"Creator",p:"$22/mo"}] },
+
+    { name:"Descript", category:"Voice & Audio", url:"https://descript.com", hasFree:true,
+      description:"Revolutionary podcast and video editor that transcribes your recording and lets you edit audio by simply editing the text transcript. Includes overdub voice cloning.",
+      useCase:"Podcasters, YouTubers, removing filler words, transcript-based editing",
+      pricing:[{t:"Free",p:"1 hour/mo"},{t:"Creator",p:"$15/mo"}] },
+
+    { name:"Murf AI", category:"Voice & Audio", url:"https://murf.ai", hasFree:true,
+      description:"Professional AI voice generator with 120+ studio-quality voices across 20+ languages, built for e-learning, presentations, and corporate communications.",
+      useCase:"E-learning courses, presentations, IVR systems, product explainers",
+      pricing:[{t:"Free",p:"10 min/mo"},{t:"Basic",p:"$19/mo"}] },
+
+    { name:"AIVA", category:"Voice & Audio", url:"https://aiva.ai", hasFree:true,
+      description:"AI music composer that creates original, emotionally resonant soundtracks for games, films, commercials, and any creative project requiring music.",
+      useCase:"Film scores, game soundtracks, background music, jingle creation",
+      pricing:[{t:"Free",p:"3 downloads/mo"},{t:"Standard",p:"$11/mo"}] },
+
+    { name:"Suno", category:"Voice & Audio", url:"https://suno.com", hasFree:true,
+      description:"AI music generator that creates complete, radio-quality songs with vocals, instrumentation, and production — just describe the style and lyrics you want.",
+      useCase:"Creating original songs, jingles, demos, music for content",
+      pricing:[{t:"Free",p:"50 credits/day"},{t:"Pro",p:"$8/mo"}] },
+
+    { name:"Udio", category:"Voice & Audio", url:"https://udio.com", hasFree:true,
+      description:"High-quality AI music generation with fine control over style, mood, tempo, and instrumentation. Known for particularly nuanced and professional results.",
+      useCase:"Music production, creative exploration, custom tracks for projects",
+      pricing:[{t:"Free",p:"1,200 credits/mo"},{t:"Standard",p:"$10/mo"}] },
+
+    // ── Coding ─────────────────────────────────────────────────────────
+    { name:"GitHub Copilot", category:"Coding", url:"https://github.com/features/copilot", hasFree:true,
+      description:"The original AI pair programmer by GitHub and OpenAI. Provides real-time code completions, chat, and PR summaries directly inside VS Code, JetBrains, and more.",
+      useCase:"Accelerating development, boilerplate generation, learning new APIs",
+      pricing:[{t:"Free",p:"Limited"},{t:"Individual",p:"$10/mo"},{t:"Business",p:"$19/mo"}] },
+
+    { name:"Cursor", category:"Coding", url:"https://cursor.sh", hasFree:true,
+      description:"AI-first code editor (VS Code fork) with codebase-aware AI chat, multi-file editing, and automatic bug fixes. Quickly becoming the professional standard.",
+      useCase:"Full-stack development, refactoring large codebases, AI-native workflow",
+      pricing:[{t:"Free",p:"2,000 completions"},{t:"Pro",p:"$20/mo"}] },
+
+    { name:"Codeium", category:"Coding", url:"https://codeium.com", hasFree:true,
+      description:"Completely free AI coding assistant with autocomplete, in-editor chat, and search for 70+ programming languages. Strong Copilot alternative at no cost.",
+      useCase:"Budget-conscious developers, code completion, multi-language support",
+      pricing:[{t:"Free",p:"Unlimited for individuals"}] },
+
+    { name:"Replit AI", category:"Coding", url:"https://replit.com", hasFree:true,
+      description:"Browser-based coding environment with built-in AI for writing, debugging, and deploying applications. Perfect for learning and rapid prototyping without local setup.",
+      useCase:"Beginners, browser-based coding, rapid prototyping, learning to code",
+      pricing:[{t:"Free",p:"Basic Replit"},{t:"Core",p:"$20/mo"}] },
+
+    { name:"Tabnine", category:"Coding", url:"https://tabnine.com", hasFree:true,
+      description:"Privacy-focused AI code completion that can run entirely on-premise, making it the go-to choice for enterprises with strict security and data policies.",
+      useCase:"Enterprise teams, privacy-sensitive code, on-premise AI deployment",
+      pricing:[{t:"Free",p:"Basic completions"},{t:"Pro",p:"$12/mo"}] },
+
+    { name:"v0 by Vercel", category:"Coding", url:"https://v0.dev", hasFree:true,
+      description:"AI tool that generates beautiful, production-ready React and Tailwind UI components from text descriptions or screenshots. Dramatically speeds up frontend work.",
+      useCase:"Frontend developers, UI prototyping, component generation from designs",
+      pricing:[{t:"Free",p:"200 credits/mo"},{t:"Premium",p:"$20/mo"}] },
+
+    { name:"Bolt.new", category:"Coding", url:"https://bolt.new", hasFree:true,
+      description:"Full-stack AI web app builder by StackBlitz that writes, runs, and deploys complete applications in the browser from a natural language description.",
+      useCase:"Rapid MVP creation, full-stack prototyping, no-setup app building",
+      pricing:[{t:"Free",p:"Limited tokens"},{t:"Pro",p:"$20/mo"}] },
+
+    // ── Productivity ───────────────────────────────────────────────────
+    { name:"Notion AI", category:"Productivity", url:"https://notion.so", hasFree:false,
+      description:"AI writing, summarization, and Q&A features built into the popular Notion workspace. Instantly summarize meetings, draft documents, and ask questions about your notes.",
+      useCase:"Meeting summaries, document drafting, knowledge base Q&A",
+      pricing:[{t:"AI add-on",p:"$10/member/mo"}] },
+
+    { name:"Grammarly AI", category:"Productivity", url:"https://grammarly.com", hasFree:true,
+      description:"AI writing assistant with real-time grammar correction, tone adjustment, clarity rewrites, and generative AI features for professional communication.",
+      useCase:"Professional writing, email drafting, tone improvement, proofreading",
+      pricing:[{t:"Free",p:"Basic grammar"},{t:"Premium",p:"$12/mo"}] },
+
+    { name:"Otter.ai", category:"Productivity", url:"https://otter.ai", hasFree:true,
+      description:"AI meeting assistant that automatically joins, transcribes, and summarizes meetings from Zoom, Teams, and Google Meet. Tracks action items and highlights.",
+      useCase:"Meeting transcription, automatic note-taking, action item tracking",
+      pricing:[{t:"Free",p:"300 min/mo"},{t:"Pro",p:"$10/mo"}] },
+
+    { name:"Jasper AI", category:"Productivity", url:"https://jasper.ai", hasFree:false,
+      description:"Enterprise-grade AI content platform for marketing teams to produce on-brand content at scale. Includes brand voice training, templates, and campaign workflows.",
+      useCase:"Marketing teams, brand-consistent content, SEO articles at scale",
+      pricing:[{t:"Creator",p:"$39/mo"},{t:"Pro",p:"$59/mo"}] },
+
+    { name:"Copy.ai", category:"Productivity", url:"https://copy.ai", hasFree:true,
+      description:"AI copywriting tool for generating marketing copy, cold emails, social media posts, product descriptions, and sales content across 90+ templates.",
+      useCase:"Copywriters, marketers, sales teams, bulk content generation",
+      pricing:[{t:"Free",p:"2,000 words/mo"},{t:"Pro",p:"$36/mo"}] },
+
+    { name:"Writesonic", category:"Productivity", url:"https://writesonic.com", hasFree:true,
+      description:"AI writing platform for SEO-optimized articles, Google Ads, product descriptions, and a ChatGPT-like interface with real-time web search.",
+      useCase:"SEO content, e-commerce copy, paid ad copy, AI chatbot building",
+      pricing:[{t:"Free",p:"25 credits"},{t:"Individual",p:"$20/mo"}] },
+
+    { name:"NotebookLM", category:"Productivity", url:"https://notebooklm.google.com", hasFree:true,
+      description:"Google's AI research assistant that analyzes your own documents, PDFs, and notes. Its Audio Overview feature generates podcast-style summaries of your sources.",
+      useCase:"Research synthesis, studying, document Q&A, podcast-style summaries",
+      pricing:[{t:"Free",p:"Completely free"}] },
+
+    { name:"Humata", category:"Productivity", url:"https://humata.ai", hasFree:true,
+      description:"AI assistant for understanding, summarizing, and asking questions about complex documents. Particularly strong with legal contracts, research papers, and technical PDFs.",
+      useCase:"Legal contract review, research papers, technical documentation",
+      pricing:[{t:"Free",p:"60 pages"},{t:"Student",p:"$1.99/mo"},{t:"Expert",p:"$9.99/mo"}] },
+
+    // ── Design ─────────────────────────────────────────────────────────
+    { name:"Canva AI", category:"Design", url:"https://canva.com", hasFree:true,
+      description:"The world's most popular graphic design tool now with powerful AI features: Magic Studio, image generation, background removal, and auto-resize across formats.",
+      useCase:"Social media graphics, presentations, marketing materials, non-designers",
+      pricing:[{t:"Free",p:"Basic features"},{t:"Pro",p:"$15/mo"}] },
+
+    { name:"Figma AI", category:"Design", url:"https://figma.com", hasFree:true,
+      description:"AI features in the industry-standard collaborative design tool. Generate UI components, auto-layout content, get design suggestions, and prototype faster than ever.",
+      useCase:"UI/UX design, wireframing, prototyping, design systems, collaboration",
+      pricing:[{t:"Free",p:"3 projects"},{t:"Professional",p:"$12/mo"}] },
+
+    { name:"Firefly (Adobe)", category:"Design", url:"https://firefly.adobe.com", hasFree:true,
+      description:"Adobe's generative AI deeply embedded in Photoshop, Illustrator, and Express. Trained exclusively on licensed content — fully safe for commercial use.",
+      useCase:"Photo editing, professional graphic design, commercially safe generation",
+      pricing:[{t:"Free",p:"25 credits/mo"},{t:"Creative Cloud",p:"$55/mo"}] },
+
+    { name:"Remove.bg", category:"Design", url:"https://remove.bg", hasFree:true,
+      description:"The fastest way to remove image backgrounds with AI — one click, no manual masking required. Essential for e-commerce product photos and marketing assets.",
+      useCase:"E-commerce product photos, portrait editing, marketing asset creation",
+      pricing:[{t:"Free",p:"Preview quality"},{t:"Credits",p:"$0.20/image"}] },
+
+    // ── Automation ─────────────────────────────────────────────────────
+    { name:"Zapier AI", category:"Automation", url:"https://zapier.com", hasFree:true,
+      description:"The leading no-code automation platform now with AI features: build Zaps with natural language, AI actions in workflows, and smart automation recommendations.",
+      useCase:"No-code automation, connecting 6,000+ apps, workflow automation",
+      pricing:[{t:"Free",p:"100 tasks/mo"},{t:"Professional",p:"$19.99/mo"}] },
+
+    { name:"Make", category:"Automation", url:"https://make.com", hasFree:true,
+      description:"Visual automation platform (formerly Integromat) with complex branching logic, data transformation, and 1,500+ app integrations. More powerful than Zapier for complex flows.",
+      useCase:"Complex multi-step workflows, data transformation, advanced automation",
+      pricing:[{t:"Free",p:"1,000 ops/mo"},{t:"Core",p:"$9/mo"}] },
+
+    { name:"Tableau AI", category:"Automation", url:"https://tableau.com", hasFree:false,
+      description:"Salesforce's AI-powered data visualization and business intelligence platform. Einstein AI features provide automated insights, natural language queries, and predictive analytics.",
+      useCase:"Executive dashboards, data analysis, business intelligence, BI reporting",
+      pricing:[{t:"Creator",p:"$70/mo"},{t:"Explorer",p:"$42/mo"}] },
+
+    { name:"Perplexity Pages", category:"Automation", url:"https://perplexity.ai/pages", hasFree:true,
+      description:"Create beautifully formatted, well-researched shareable pages and reports using Perplexity's AI. Automatically cites sources and structures content for publication.",
+      useCase:"Research reports, shareable AI-generated articles, knowledge publishing",
+      pricing:[{t:"Free",p:"Basic"},{t:"Pro",p:"$20/mo (Perplexity)"}] },
+  ];
+
+  const CAT_STYLE = {
+    'LLMs':          'background:rgba(99,102,241,.15);border-color:rgba(99,102,241,.35);color:#a5b4fc',
+    'Image':         'background:rgba(168,85,247,.15);border-color:rgba(168,85,247,.35);color:#d8b4fe',
+    'Video':         'background:rgba(244,63,94,.15);border-color:rgba(244,63,94,.35);color:#fda4af',
+    'Voice & Audio': 'background:rgba(245,158,11,.15);border-color:rgba(245,158,11,.35);color:#fcd34d',
+    'Coding':        'background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.35);color:#6ee7b7',
+    'Productivity':  'background:rgba(59,130,246,.15);border-color:rgba(59,130,246,.35);color:#93c5fd',
+    'Design':        'background:rgba(249,115,22,.15);border-color:rgba(249,115,22,.35);color:#fdba74',
+    'Automation':    'background:rgba(6,182,212,.15);border-color:rgba(6,182,212,.35);color:#67e8f9',
+  };
+
+  const PRICING_STYLE = {
+    'LLMs':          'background:rgba(99,102,241,.1);border-color:rgba(99,102,241,.25);color:#c7d2fe',
+    'Image':         'background:rgba(168,85,247,.1);border-color:rgba(168,85,247,.25);color:#e9d5ff',
+    'Video':         'background:rgba(244,63,94,.1);border-color:rgba(244,63,94,.25);color:#fecdd3',
+    'Voice & Audio': 'background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.25);color:#fde68a',
+    'Coding':        'background:rgba(16,185,129,.1);border-color:rgba(16,185,129,.25);color:#a7f3d0',
+    'Productivity':  'background:rgba(59,130,246,.1);border-color:rgba(59,130,246,.25);color:#bfdbfe',
+    'Design':        'background:rgba(249,115,22,.1);border-color:rgba(249,115,22,.25);color:#fed7aa',
+    'Automation':    'background:rgba(6,182,212,.1);border-color:rgba(6,182,212,.25);color:#a5f3fc',
+  };
+
+  const IS_PRO = {{ 'true' if is_pro else 'false' }};
+  let activeCategory = 'All';
+
+  function renderCard(tool) {
+    const catS   = CAT_STYLE[tool.category]     || '';
+    const priceS = PRICING_STYLE[tool.category] || '';
+    const freeBadge = tool.hasFree
+      ? '<span class="rounded-full border border-green-500/30 bg-green-500/10 px-2.5 py-0.5 text-xs font-semibold text-green-300">Free tier</span>'
+      : '';
+    const pricingHTML = tool.pricing.map(p =>
+      `<span class="rounded-full border px-2.5 py-0.5 text-xs font-medium" style="${priceS}">${p.t}: ${p.p}</span>`
+    ).join('');
+
+    if (!IS_PRO) {
+      // ── Locked card: name + category visible, everything else blurred ──
+      return `
+        <div class="tool-card relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-white/10 bg-gray-900/60 p-5" style="min-height:290px">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="rounded-full border px-2.5 py-0.5 text-xs font-semibold" style="${catS}">${tool.category}</span>
+            ${freeBadge}
+          </div>
+          <h3 class="text-base font-bold text-white">${tool.name}</h3>
+
+          <!-- Blurred details (real content, visually locked) -->
+          <div style="filter:blur(5px);pointer-events:none;user-select:none" aria-hidden="true">
+            <p class="mb-3 text-sm leading-relaxed text-gray-400">${tool.description}</p>
+            <p class="mb-3 text-xs text-gray-500"><span class="font-medium text-gray-400">Best for:</span> ${tool.useCase}</p>
+            <div class="mb-3 flex flex-wrap gap-1.5">${pricingHTML}</div>
+            <div class="flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/5 py-2 text-sm text-gray-300">
+              Visit ${tool.name} ↗
+            </div>
+          </div>
+
+          <!-- Upgrade overlay -->
+          <div class="absolute inset-x-0 bottom-0 flex flex-col items-center gap-2.5 rounded-b-2xl bg-gradient-to-t from-gray-950 via-gray-950/90 to-transparent px-5 pb-5 pt-14 text-center">
+            <div class="flex h-9 w-9 items-center justify-center rounded-full border border-indigo-500/30 bg-indigo-500/15">
+              <svg style="height:1rem;width:1rem" class="text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>
+              </svg>
+            </div>
+            <p class="text-xs text-gray-400">Upgrade to Pro to see pricing,<br>full details &amp; direct links</p>
+            <a href="/#pricing" class="rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 px-5 py-2 text-xs font-semibold text-white shadow-lg transition hover:from-indigo-500 hover:to-purple-500">
+              Upgrade to Pro →
+            </a>
+          </div>
+        </div>`;
+    }
+
+    // ── Full card for Pro users ──
+    return `
+      <div class="tool-card flex flex-col gap-3 rounded-2xl border border-white/10 bg-gray-900/60 p-5">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="rounded-full border px-2.5 py-0.5 text-xs font-semibold" style="${catS}">${tool.category}</span>
+          ${freeBadge}
+        </div>
+        <h3 class="text-base font-bold text-white">${tool.name}</h3>
+        <p class="flex-1 text-sm leading-relaxed text-gray-400">${tool.description}</p>
+        <p class="text-xs text-gray-500"><span class="text-gray-400 font-medium">Best for:</span> ${tool.useCase}</p>
+        <div class="flex flex-wrap gap-1.5">${pricingHTML}</div>
+        <a href="${tool.url}" target="_blank" rel="noopener noreferrer"
+          class="flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/5 py-2 text-sm font-medium text-gray-300 transition hover:bg-white/10 hover:text-white mt-auto">
+          Visit ${tool.name}
+          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/>
+          </svg>
+        </a>
+      </div>`;
+  }
+
+  function render() {
+    const q   = document.getElementById('search').value.toLowerCase().trim();
+    const cat = activeCategory;
+
+    const filtered = TOOLS.filter(t => {
+      const matchCat    = cat === 'All' || t.category === cat;
+      const searchable  = (t.name + ' ' + t.description + ' ' + t.useCase + ' ' + t.category).toLowerCase();
+      const matchSearch = !q || searchable.includes(q);
+      return matchCat && matchSearch;
+    });
+
+    const grid  = document.getElementById('grid');
+    const empty = document.getElementById('empty');
+    const count = document.getElementById('count');
+
+    if (filtered.length === 0) {
+      grid.innerHTML  = '';
+      empty.classList.remove('hidden');
+      count.textContent = 'No tools found';
+    } else {
+      empty.classList.add('hidden');
+      grid.innerHTML  = filtered.map(renderCard).join('');
+      count.textContent = `Showing ${filtered.length} tool${filtered.length !== 1 ? 's' : ''}`;
+    }
+  }
+
+  // Search
+  let debounce;
+  document.getElementById('search').addEventListener('input', () => {
+    clearTimeout(debounce);
+    debounce = setTimeout(render, 120);
+  });
+
+  // Category tabs
+  document.querySelectorAll('.cat-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      activeCategory = tab.dataset.cat;
+      document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      render();
+    });
+  });
+
+  render();
+  </script>
+</body>
+</html>

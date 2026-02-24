@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cd:*)",
+      "Bash(tail:*)",
+      "Bash(which git:*)",
+      "Bash(cmd.exe:*)",
+      "Bash(git config:*)"
+    ]
+  }
+}

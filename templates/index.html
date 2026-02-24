@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PromptDux – Generate Perfect AI Prompts Instantly</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50:  '#eef2ff',
+              100: '#e0e7ff',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#1e1b4b',
+            }
+          },
+          animation: {
+            'gradient-x': 'gradient-x 6s ease infinite',
+            'float': 'float 4s ease-in-out infinite',
+          },
+          keyframes: {
+            'gradient-x': {
+              '0%, 100%': { 'background-position': '0% 50%' },
+              '50%':       { 'background-position': '100% 50%' },
+            },
+            'float': {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%':      { transform: 'translateY(-10px)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    .gradient-text {
+      background: linear-gradient(135deg, #818cf8 0%, #a78bfa 50%, #c084fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-glow {
+      background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(99,102,241,0.3) 0%, transparent 70%);
+    }
+    .card-glow:hover {
+      box-shadow: 0 0 40px rgba(99,102,241,0.15);
+    }
+    .step-line::after {
+      content: '';
+      position: absolute;
+      top: 2rem;
+      left: calc(50% + 3rem);
+      width: calc(100% - 6rem);
+      height: 1px;
+      background: linear-gradient(90deg, rgba(99,102,241,0.5), rgba(167,139,250,0.2));
+    }
+    @media (max-width: 1023px) { .step-line::after { display: none; } }
+  </style>
+</head>
+
+<body class="bg-gray-950 text-gray-100 font-sans antialiased">
+
+  <!-- ── EARLY ACCESS BANNER ───────────────────────────────── -->
+  <!-- ── NAVBAR ─────────────────────────────────────────────── -->
+  <header class="fixed inset-x-0 top-0 z-50">
+    <div class="border-b border-indigo-500/15 bg-indigo-950/70 py-2 text-center text-xs text-indigo-300/80 backdrop-blur-md">
+      🚀 Early Access — We're live and improving every day. Your feedback shapes PromptDux.
+    </div>
+    <div class="border-b border-white/5 bg-gray-950/80 backdrop-blur-md">
+    <nav class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+
+      <!-- Logo -->
+      <a href="#" class="flex items-center gap-2">
+        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg shadow-indigo-500/30">
+          <svg class="h-4 w-4 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
+          </svg>
+        </div>
+        <div>
+          <span class="text-lg font-bold tracking-tight text-white leading-none">PromptDux</span>
+          <p class="text-[10px] leading-none mt-1 text-gray-500">Dux — Latin for Guide. We guide you to perfect prompts.</p>
+        </div>
+      </a>
+
+      <!-- Links (desktop) -->
+      <div class="hidden items-center gap-8 md:flex">
+        <a href="#how-it-works" class="text-sm text-gray-400 transition hover:text-white">How it works</a>
+        <a href="#pricing" class="text-sm text-gray-400 transition hover:text-white">Pricing</a>
+        <a href="/ai-directory" class="text-sm text-gray-400 transition hover:text-white">AI Directory</a>
+      </div>
+
+      <!-- Auth buttons -->
+      <div class="flex items-center gap-3">
+        <a href="#" class="hidden text-sm font-medium text-gray-300 transition hover:text-white sm:block">Log in</a>
+        <a href="#" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-500 hover:shadow-indigo-500/30">
+          Get started
+        </a>
+      </div>
+    </nav>
+    </div>
+  </header>
+
+
+  <!-- ── HERO ──────────────────────────────────────────────── -->
+  <section class="relative hero-glow flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 pt-32 text-center">
+
+    <!-- Background grid -->
+    <div class="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(99,102,241,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(99,102,241,0.03)_1px,transparent_1px)] bg-[size:64px_64px]"></div>
+
+    <!-- Decorative orbs -->
+    <div class="pointer-events-none absolute -top-32 left-1/4 h-96 w-96 rounded-full bg-indigo-600/10 blur-3xl"></div>
+    <div class="pointer-events-none absolute top-20 right-1/4 h-72 w-72 rounded-full bg-purple-600/10 blur-3xl"></div>
+
+    <!-- Badge -->
+    <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-4 py-1.5 text-xs font-medium text-indigo-300">
+      <span class="h-1.5 w-1.5 rounded-full bg-indigo-400 animate-pulse"></span>
+      Now powered by Claude AI
+    </div>
+
+    <!-- Headline -->
+    <h1 class="mx-auto max-w-4xl text-5xl font-black leading-tight tracking-tight md:text-7xl">
+      Generate Perfect<br />
+      <span class="gradient-text">AI Prompts</span> Instantly
+    </h1>
+
+    <!-- Sub-headline -->
+    <p class="mx-auto mt-6 max-w-2xl text-lg text-gray-400 md:text-xl">
+      Stop wasting time crafting prompts from scratch. PromptDux turns your rough idea into battle-tested, optimized prompts for any AI model in seconds.
+    </p>
+
+    <!-- CTA buttons -->
+    <div class="mt-10 flex flex-col items-center gap-4 sm:flex-row">
+      <a href="#" class="group flex items-center gap-2 rounded-xl bg-indigo-600 px-8 py-4 text-base font-semibold text-white shadow-xl shadow-indigo-600/25 transition hover:bg-indigo-500 hover:shadow-indigo-500/40 hover:-translate-y-0.5">
+        Start for free
+        <svg class="h-4 w-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
+        </svg>
+      </a>
+      <a href="#how-it-works" class="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-8 py-4 text-base font-semibold text-gray-300 backdrop-blur transition hover:bg-white/10 hover:text-white">
+        See how it works
+      </a>
+    </div>
+
+
+    <!-- Floating demo card -->
+    <div class="animate-float relative mx-auto mt-16 w-full max-w-2xl rounded-2xl border border-white/10 bg-gray-900/80 p-6 text-left shadow-2xl backdrop-blur">
+      <div class="mb-3 flex items-center gap-2">
+        <div class="h-3 w-3 rounded-full bg-red-500/70"></div>
+        <div class="h-3 w-3 rounded-full bg-yellow-500/70"></div>
+        <div class="h-3 w-3 rounded-full bg-green-500/70"></div>
+        <span class="ml-2 text-xs text-gray-500">promptdux — generator</span>
+      </div>
+      <p class="text-sm text-gray-500 mb-1">Your idea →</p>
+      <p class="text-gray-300 text-sm mb-4 italic">"write a blog post about AI"</p>
+      <p class="text-sm text-gray-500 mb-1">Generated prompt →</p>
+      <p class="text-indigo-300 text-sm leading-relaxed">
+        "You are an expert technology writer. Write a comprehensive, engaging blog post about the current state of artificial intelligence (2024–2025). Include real-world applications, ethical considerations, and future outlook. Use a conversational yet authoritative tone, subheadings, and end with a thought-provoking conclusion. Target audience: tech-savvy non-specialists. Length: ~1,200 words."
+      </p>
+    </div>
+  </section>
+
+
+  <!-- ── HOW IT WORKS ──────────────────────────────────────── -->
+  <section id="how-it-works" class="relative px-6 py-32">
+    <div class="mx-auto max-w-7xl">
+
+      <!-- Section header -->
+      <div class="mb-20 text-center">
+        <p class="mb-3 text-sm font-semibold uppercase tracking-widest text-indigo-400">How it works</p>
+        <h2 class="text-4xl font-bold tracking-tight md:text-5xl">From idea to perfect prompt<br />in three steps</h2>
+      </div>
+
+      <!-- Steps -->
+      <div class="relative grid grid-cols-1 gap-8 lg:grid-cols-3">
+
+        <!-- Step 1 -->
+        <div class="step-line relative flex flex-col items-center text-center">
+          <div class="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-indigo-700 shadow-lg shadow-indigo-600/30 text-2xl">
+            ✏️
+          </div>
+          <div class="mb-2 flex items-center gap-2">
+            <span class="rounded-full bg-indigo-500/20 px-2.5 py-0.5 text-xs font-bold text-indigo-400">01</span>
+            <h3 class="text-xl font-bold">Describe your goal</h3>
+          </div>
+          <p class="text-gray-400 leading-relaxed">
+            Type a rough description of what you need — a marketing copy, a code review, a research summary. No prompt engineering skills required.
+          </p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="step-line relative flex flex-col items-center text-center">
+          <div class="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-600 to-purple-700 shadow-lg shadow-purple-600/30 text-2xl">
+            ⚡
+          </div>
+          <div class="mb-2 flex items-center gap-2">
+            <span class="rounded-full bg-purple-500/20 px-2.5 py-0.5 text-xs font-bold text-purple-400">02</span>
+            <h3 class="text-xl font-bold">AI refines & optimizes</h3>
+          </div>
+          <p class="text-gray-400 leading-relaxed">
+            Claude analyzes your intent and generates a structured, context-rich prompt — with the right tone, constraints, and output format baked in.
+          </p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="relative flex flex-col items-center text-center">
+          <div class="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-pink-600 to-rose-700 shadow-lg shadow-pink-600/30 text-2xl">
+            🚀
+          </div>
+          <div class="mb-2 flex items-center gap-2">
+            <span class="rounded-full bg-pink-500/20 px-2.5 py-0.5 text-xs font-bold text-pink-400">03</span>
+            <h3 class="text-xl font-bold">Copy, use, and save</h3>
+          </div>
+          <p class="text-gray-400 leading-relaxed">
+            One click to copy your polished prompt. Save it to your library, iterate on variations, or share it with your team.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ── PRICING ───────────────────────────────────────────── -->
+  <section id="pricing" class="relative px-6 py-32">
+
+    <!-- Background glow -->
+    <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_40%_at_50%_50%,rgba(99,102,241,0.07)_0%,transparent_70%)]"></div>
+
+    <div class="relative mx-auto max-w-7xl">
+
+      <!-- Section header -->
+      <div class="mb-16 text-center">
+        <p class="mb-3 text-sm font-semibold uppercase tracking-widest text-indigo-400">Pricing</p>
+        <h2 class="text-4xl font-bold tracking-tight md:text-5xl">Simple, transparent pricing</h2>
+        <p class="mt-4 text-gray-400">Start free. Scale when you're ready. No hidden fees.</p>
+      </div>
+
+      <!-- Cards -->
+      <div class="grid grid-cols-1 gap-8 md:grid-cols-3 md:items-end">
+
+        <!-- Free -->
+        <div class="card-glow rounded-2xl border border-white/10 bg-gray-900/60 p-8 backdrop-blur transition-all duration-300">
+          <div class="mb-6">
+            <p class="mb-1 text-sm font-semibold uppercase tracking-widest text-gray-400">Free</p>
+            <div class="flex items-end gap-1">
+              <span class="text-5xl font-black text-white">$0</span>
+              <span class="mb-2 text-gray-400">/month</span>
+            </div>
+            <p class="mt-2 text-sm text-gray-400">Perfect for exploring and personal projects.</p>
+          </div>
+          <ul class="mb-8 space-y-3 text-sm text-gray-300">
+            <li class="flex items-center gap-3"><span class="text-indigo-400">✓</span> 3 prompts / day</li>
+            <li class="flex items-center gap-3"><span class="text-indigo-400">✓</span> Basic templates</li>
+            <li class="flex items-center gap-3"><span class="text-indigo-400">✓</span> Copy &amp; export</li>
+            <li class="flex items-center gap-3 text-gray-500"><span>✗</span> Prompt history</li>
+            <li class="flex items-center gap-3 text-gray-500"><span>✗</span> Team sharing</li>
+          </ul>
+          <a href="#" class="block w-full rounded-xl border border-white/10 bg-white/5 py-3 text-center text-sm font-semibold text-white transition hover:bg-white/10">
+            Get started free
+          </a>
+        </div>
+
+        <!-- Pro (featured) -->
+        <div class="card-glow relative rounded-2xl border border-indigo-500/50 bg-gradient-to-b from-indigo-950/80 to-gray-900/80 p-8 shadow-2xl shadow-indigo-500/10 backdrop-blur transition-all duration-300 md:-mt-4">
+          <div class="absolute -top-4 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600 px-4 py-1 text-xs font-bold text-white shadow-lg">
+            Most Popular
+          </div>
+          <div class="mb-6">
+            <p class="mb-1 text-sm font-semibold uppercase tracking-widest text-indigo-300">Pro</p>
+            <div class="flex items-end gap-1">
+              <span class="text-5xl font-black text-white">$12</span>
+              <span class="mb-2 text-gray-400">/month</span>
+            </div>
+            <p class="mt-2 text-sm text-gray-400">For power users who live and breathe AI.</p>
+          </div>
+          <ul class="mb-8 space-y-3 text-sm text-gray-300">
+            <li class="flex items-center gap-3"><span class="text-indigo-400">✓</span> Unlimited prompts</li>
+            <li class="flex items-center gap-3"><span class="text-indigo-400">✓</span> All templates + custom</li>
+            <li class="flex items-center gap-3"><span class="text-indigo-400">✓</span> Full prompt history</li>
+            <li class="flex items-center gap-3"><span class="text-indigo-400">✓</span> Multiple AI model targets</li>
+            <li class="flex items-center gap-3"><span class="text-indigo-400">✓</span> AI tool recommendations</li>
+            <li class="flex items-center gap-3 text-gray-500"><span>✗</span> Team sharing</li>
+          </ul>
+          <a href="#" class="block w-full rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 py-3 text-center text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition hover:from-indigo-500 hover:to-purple-500 hover:shadow-indigo-500/40">
+            Start Pro
+          </a>
+        </div>
+
+        <!-- Team -->
+        <div class="card-glow rounded-2xl border border-white/10 bg-gray-900/60 p-8 backdrop-blur transition-all duration-300">
+          <div class="mb-6">
+            <p class="mb-1 text-sm font-semibold uppercase tracking-widest text-gray-400">Team</p>
+            <div class="flex items-end gap-1">
+              <span class="text-5xl font-black text-white">$49</span>
+              <span class="mb-2 text-gray-400">/month</span>
+            </div>
+            <p class="mt-2 text-sm text-gray-400">Built for teams shipping AI-powered products.</p>
+          </div>
+          <ul class="mb-8 space-y-3 text-sm text-gray-300">
+            <li class="flex items-center gap-3"><span class="text-indigo-400">✓</span> Everything in Pro</li>
+            <li class="flex items-center gap-3"><span class="text-indigo-400">✓</span> Up to 10 team members</li>
+            <li class="flex items-center gap-3"><span class="text-indigo-400">✓</span> Shared prompt library</li>
+            <li class="flex items-center gap-3"><span class="text-indigo-400">✓</span> Admin dashboard</li>
+            <li class="flex items-center gap-3"><span class="text-indigo-400">✓</span> Priority support</li>
+          </ul>
+          <a href="#" class="block w-full rounded-xl border border-white/10 bg-white/5 py-3 text-center text-sm font-semibold text-white transition hover:bg-white/10">
+            Start Team
+          </a>
+        </div>
+
+      </div>
+
+      <!-- Footer note -->
+      <p class="mt-10 text-center text-sm text-gray-500">
+        All plans include a 14-day free trial. No credit card required.
+      </p>
+
+    </div>
+  </section>
+
+
+  <!-- ── CTA BANNER ────────────────────────────────────────── -->
+  <section class="px-6 pb-32">
+    <div class="mx-auto max-w-4xl rounded-3xl border border-indigo-500/20 bg-gradient-to-br from-indigo-950 to-gray-900 p-12 text-center shadow-2xl">
+      <h2 class="text-4xl font-black tracking-tight md:text-5xl">
+        Ready to write better<br /><span class="gradient-text">prompts, faster?</span>
+      </h2>
+      <p class="mx-auto mt-4 max-w-xl text-gray-400">
+        Start generating better prompts today — free forever.
+      </p>
+      <a href="#" class="mt-8 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-8 py-4 font-semibold text-white shadow-xl shadow-indigo-600/30 transition hover:bg-indigo-500 hover:-translate-y-0.5">
+        Get started for free
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
+        </svg>
+      </a>
+    </div>
+  </section>
+
+
+  <!-- ── FOOTER ────────────────────────────────────────────── -->
+  <footer class="border-t border-white/5 px-6 py-10">
+    <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 md:flex-row">
+      <div class="flex items-center gap-2">
+        <div class="flex h-6 w-6 items-center justify-center rounded-md bg-gradient-to-br from-indigo-500 to-purple-600">
+          <svg class="h-3 w-3 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
+          </svg>
+        </div>
+        <span class="text-sm font-bold text-white">PromptDux</span>
+      </div>
+      <p class="text-xs text-gray-500">© 2025 PromptDux. All rights reserved.</p>
+      <div class="flex gap-6 text-xs text-gray-500">
+        <a href="#" class="hover:text-gray-300 transition">Privacy</a>
+        <a href="#" class="hover:text-gray-300 transition">Terms</a>
+        <a href="#" class="hover:text-gray-300 transition">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,7 @@
+flask
+python-dotenv
+anthropic
+httpx
+# Note: supabase-py SDK is installed but we use httpx directly for REST API calls
+# because sb_publishable_* keys are not supported by supabase-py on Python 3.14 + Windows
+supabase==2.5.0

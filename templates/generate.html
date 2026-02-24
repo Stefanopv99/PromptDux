@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generate Prompt – PromptDux</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .gradient-text {
+      background: linear-gradient(135deg, #818cf8, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .tool-radio:checked + .tool-label {
+      border-color: #6366f1;
+      background-color: rgba(99,102,241,0.12);
+      box-shadow: 0 0 0 1px #6366f1;
+    }
+    .tool-label { transition: all 0.15s ease; }
+    .tool-label:hover { border-color: rgba(99,102,241,0.5); background-color: rgba(99,102,241,0.06); }
+    .input-field {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input-field:focus {
+      outline: none;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+    }
+    .prompt-output {
+      background: rgba(0,0,0,0.4);
+      border: 1px solid rgba(99,102,241,0.25);
+    }
+    #copy-btn.copied { background-color: rgba(34,197,94,0.15); border-color: rgba(34,197,94,0.4); color: #86efac; }
+  </style>
+</head>
+
+<body class="min-h-screen bg-gray-950 text-gray-100">
+
+  <!-- ── NAVBAR ──────────────────────────────────────────────────────── -->
+  <header class="sticky top-0 z-40 border-b border-white/5 bg-gray-950/90 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+      <a href="/" class="flex items-center gap-2">
+        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg shadow-indigo-500/30">
+          <svg class="h-4 w-4 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
+          </svg>
+        </div>
+        <span class="text-lg font-bold text-white">PromptDux</span>
+      </a>
+      <div class="flex items-center gap-4">
+        <a href="/dashboard" class="text-sm text-gray-400 hover:text-white transition">Dashboard</a>
+        <div class="hidden sm:flex items-center gap-3">
+          <div class="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-600/20 border border-indigo-500/30 text-sm font-semibold text-indigo-300">
+            {{ user_name[0].upper() }}
+          </div>
+          <span class="text-sm text-gray-300">{{ user_name }}</span>
+        </div>
+        <form method="POST" action="/logout">
+          <button type="submit" class="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-gray-400 transition hover:bg-white/10 hover:text-white">
+            Log out
+          </button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+
+  <!-- ── MAIN ───────────────────────────────────────────────────────── -->
+  <main class="mx-auto max-w-3xl px-6 py-10">
+
+    <!-- Page header -->
+    <div class="mb-8 flex items-start justify-between gap-4">
+      <div>
+        <h1 class="text-3xl font-black tracking-tight">
+          Generate a <span class="gradient-text">Perfect Prompt</span>
+        </h1>
+        <p class="mt-1.5 text-gray-400">Describe your goal, pick a tool — we'll do the rest.</p>
+      </div>
+      <!-- Daily limit badge -->
+      <div class="shrink-0 rounded-xl border {% if prompts_remaining == 0 %}border-red-500/30 bg-red-500/10{% else %}border-indigo-500/20 bg-indigo-500/10{% endif %} px-4 py-2 text-center">
+        <p class="text-xs font-medium {% if prompts_remaining == 0 %}text-red-400{% else %}text-indigo-300{% endif %}">Today</p>
+        <p class="text-xl font-black {% if prompts_remaining == 0 %}text-red-400{% else %}text-white{% endif %}">
+          {{ prompts_remaining }}<span class="text-sm font-normal text-gray-500">/{{ prompts_limit }}</span>
+        </p>
+        <p class="text-xs text-gray-500">remaining</p>
+      </div>
+    </div>
+
+    <!-- Error banner -->
+    {% if error %}
+    <div class="mb-6 flex items-start gap-3 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+      <svg class="h-4 w-4 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+      </svg>
+      {{ error }}
+    </div>
+    {% endif %}
+
+    <!-- ── FORM ─────────────────────────────────────────────────────── -->
+    <form id="generate-form" method="POST" action="/generate">
+
+      <!-- Goal selector -->
+      <div class="mb-6">
+        <label class="block text-sm font-semibold text-gray-200 mb-3">What do you want to create?</label>
+        <div class="grid grid-cols-3 gap-3">
+
+          {% set goals_meta = [
+            ("Write / Essay / Email", "✍️"),
+            ("Image / Art",           "🎨"),
+            ("Video",                 "🎬"),
+            ("Excel / Data",          "📊"),
+            ("Presentation",          "🖥️"),
+            ("Code",                  "💻"),
+            ("Music / Audio",         "🎵"),
+            ("Research",              "🔍"),
+            ("Social Media",          "📱"),
+          ] %}
+
+          {% for goal_name, goal_emoji in goals_meta %}
+          <div class="relative">
+            <input type="radio" name="goal" id="goal-{{ loop.index }}" value="{{ goal_name }}"
+              class="tool-radio sr-only"
+              {% if goal == goal_name %}checked{% endif %}
+            />
+            <label for="goal-{{ loop.index }}"
+              class="tool-label flex flex-col items-center gap-2.5 cursor-pointer rounded-xl border border-white/10 bg-white/[0.03] px-3 py-4 text-center h-full">
+              <span class="text-2xl leading-none">{{ goal_emoji }}</span>
+              <p class="text-xs font-semibold text-white leading-tight">{{ goal_name }}</p>
+            </label>
+          </div>
+          {% endfor %}
+
+        </div>
+      </div>
+
+      <!-- Description textarea -->
+      <div class="mb-6">
+        <label for="description" class="block text-sm font-semibold text-gray-200 mb-2">
+          Describe what you want to create
+        </label>
+        <textarea
+          id="description" name="description" rows="5"
+          placeholder="e.g. A landing page headline for a productivity app targeting remote workers..."
+          class="input-field w-full rounded-xl px-4 py-3 text-sm text-white placeholder-gray-600 resize-none"
+          maxlength="1000"
+        >{{ description or '' }}</textarea>
+        <p class="mt-1.5 text-xs text-gray-600">Be specific — more detail produces a better prompt.</p>
+      </div>
+
+      <!-- Submit -->
+      {% if prompts_remaining > 0 %}
+      <button type="submit" id="submit-btn"
+        class="group w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 py-3.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20 transition hover:from-indigo-500 hover:to-purple-500 hover:-translate-y-0.5 disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
+        </svg>
+        <span id="btn-text">Generate Prompt</span>
+      </button>
+      {% else %}
+      <div class="w-full rounded-xl border border-red-500/20 bg-red-500/10 py-3.5 text-center text-sm font-semibold text-red-400">
+        Daily limit reached — resets at midnight
+        <a href="/#pricing" class="ml-2 text-indigo-400 hover:underline">Upgrade for unlimited →</a>
+      </div>
+      {% endif %}
+
+    </form>
+
+
+    <!-- ── OUTPUT ───────────────────────────────────────────────────── -->
+    {% if result %}
+    <div class="mt-10 space-y-5" id="output-section">
+
+      <!-- Divider -->
+      <div class="flex items-center gap-3">
+        <div class="h-px flex-1 bg-white/5"></div>
+        <span class="text-xs font-semibold uppercase tracking-widest text-gray-500">Your generated prompt</span>
+        <div class="h-px flex-1 bg-white/5"></div>
+      </div>
+
+      <!-- Generated prompt box -->
+      <div class="relative rounded-2xl prompt-output p-5">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="h-2 w-2 rounded-full bg-indigo-400 animate-pulse"></span>
+            <span class="text-xs font-semibold text-indigo-300 uppercase tracking-wider">
+              Optimized for {{ result.recommended_tool }}
+            </span>
+          </div>
+          <button id="copy-btn" onclick="copyPrompt()"
+            class="flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-gray-400 transition hover:bg-white/10 hover:text-white">
+            <svg id="copy-icon" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184"/>
+            </svg>
+            <span id="copy-text">Copy</span>
+          </button>
+        </div>
+        <p id="prompt-text" class="text-sm text-gray-200 leading-relaxed whitespace-pre-wrap font-mono">{{ result.generated_prompt }}</p>
+      </div>
+
+      <!-- AI tool recommendation (always visible — this IS the answer) -->
+      <div class="rounded-2xl border border-purple-500/20 p-5" style="background:rgba(168,85,247,0.06)">
+        <div class="flex items-start gap-4">
+          <div class="shrink-0 flex h-10 w-10 items-center justify-center rounded-xl bg-purple-500/15 border border-purple-500/20">
+            <svg class="h-5 w-5 text-purple-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-purple-400 mb-1">Best tool for this task</p>
+            <p class="text-base font-bold text-white mb-1.5">
+              <span class="text-purple-300">{{ result.recommended_tool }}</span>
+            </p>
+            <p class="text-sm text-gray-300 leading-relaxed">{{ result.recommendation_reason }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Open recommended tool CTA -->
+      {% if is_pro and result.recommended_url %}
+      <a href="{{ result.recommended_url }}" target="_blank" rel="noopener noreferrer"
+        class="flex items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 py-4 text-base font-semibold text-white shadow-xl shadow-indigo-500/20 transition hover:from-indigo-500 hover:to-purple-500 hover:-translate-y-0.5">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/>
+        </svg>
+        Open {{ result.recommended_tool }} and paste your prompt →
+      </a>
+      {% elif not is_pro %}
+      <a href="/#pricing"
+        class="flex items-center justify-center gap-2.5 rounded-xl border border-indigo-500/20 bg-indigo-500/5 py-4 text-sm font-semibold text-indigo-400 transition hover:bg-indigo-500/10">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>
+        </svg>
+        Unlock direct tool links — Upgrade to Pro
+      </a>
+      {% endif %}
+
+      <!-- Generate another -->
+      <div class="flex justify-center pt-2">
+        <a href="/generate" class="flex items-center gap-2 text-sm text-indigo-400 hover:text-indigo-300 transition">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/>
+          </svg>
+          Generate another prompt
+        </a>
+      </div>
+
+    </div>
+    {% endif %}
+
+  </main>
+
+
+  <script>
+    // Loading state on submit
+    document.getElementById('generate-form').addEventListener('submit', function () {
+      const btn = document.getElementById('submit-btn');
+      const txt = document.getElementById('btn-text');
+      if (btn && txt) {
+        btn.disabled = true;
+        txt.textContent = 'Generating…';
+        btn.classList.add('opacity-75');
+      }
+    });
+
+    // Copy to clipboard
+    function copyPrompt() {
+      const text = document.getElementById('prompt-text').innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn  = document.getElementById('copy-btn');
+        const icon = document.getElementById('copy-icon');
+        const lbl  = document.getElementById('copy-text');
+        btn.classList.add('copied');
+        lbl.textContent = 'Copied!';
+        icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/>';
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          lbl.textContent = 'Copy';
+          icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184"/>';
+        }, 2000);
+      });
+    }
+
+    // Scroll to output after generation
+    {% if result %}
+    document.getElementById('output-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    {% endif %}
+  </script>
+
+</body>
+</html>
